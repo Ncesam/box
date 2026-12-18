@@ -1,0 +1,22 @@
+version: "3"
+
+vars:
+  GOMPLATE_VERSION: "5.3.1"
+  SBIN_DIR: "./sbin"
+  GOMPLATE_BIN: "{{.SBIN_DIR}}/gomplate{{exeExt}}"
+
+tasks:
+  install:gomplate:
+    desc: Download gomplate bin and move it to `./sbin` dir
+    vars:
+      VERSION: '{{trimPrefix "v" .GOMPLATE_VERSION}}'
+    status:
+      - test -x "{{.GOMPLATE_BIN}}"
+      - '[ "$("{{.GOMPLATE_BIN}}" --version)" = "gomplate version {{.VERSION}}" ]'
+    cmds:
+      - mkdir -p "{{.SBIN_DIR}}"
+      - >
+        curl -fsSL
+        "https://github.com/hairyhenderson/gomplate/releases/download/v{{.VERSION}}/gomplate_{{OS}}-{{ARCH}}{{exeExt}}"
+        -o "{{.GOMPLATE_BIN}}"
+      - chmod +x "{{.GOMPLATE_BIN}}"
